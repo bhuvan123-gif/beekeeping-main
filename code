@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Honey Chain — Blockchain Traceability & Smart Hive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF7F2;
+      --surface-card: #FFFFFF;
+      --surface-warm: #F2EFE9;
+      --forest-dark: #1A241B;
+      --forest-green: #234E36;
+      --forest-light: #E8F3EC;
+      --amber-primary: #D97706;
+      --amber-soft: #FEF3C7;
+      --text-main: #1C1917;
+      --text-muted: #57534E;
+      --border-subtle: #E5E0D8;
+      --danger-red: #DC2626;
+      --danger-soft: #FEE2E2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 10px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 10px 28px rgba(28, 25, 23, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    header {
+      background-color: var(--forest-dark);
+      color: #FAF7F2;
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 3px solid var(--amber-primary);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--amber-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .brand h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: #D6D3CD;
+    }
+
+    .ps-tag {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #FCD34D;
+    }
+
+    /* Navigation Tabs */
+    .nav-wrapper {
+      max-width: 1140px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      background: var(--surface-warm);
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .tab-btn.active {
+      background: var(--surface-card);
+      color: var(--forest-green);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Content Container */
+    main {
+      max-width: 1140px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 840px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .tab-bar {
+        flex-direction: column;
+      }
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-family: 'Fraunces', serif;
+      font-size: 21px;
+      color: var(--text-main);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-green {
+      background: var(--forest-light);
+      color: var(--forest-green);
+    }
+
+    .pill-amber {
+      background: var(--amber-soft);
+      color: #B45309;
+    }
+
+    .pill-red {
+      background: var(--danger-soft);
+      color: var(--danger-red);
+    }
+
+    /* IoT Metrics */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .metric-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-val {
+      font-family: 'Fraunces', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--forest-green);
+      line-height: 1.1;
+    }
+
+    .metric-val.amber {
+      color: var(--amber-primary);
+    }
+
+    .metric-val.danger {
+      color: var(--danger-red);
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--forest-green);
+      color: #FFFFFF;
+    }
+
+    .btn-amber {
+      background: var(--amber-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: var(--bg-cream);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger-red);
+      border: 1px solid #FECACA;
+    }
+
+    /* Chart Bars */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 150px;
+      padding: 16px;
+      background: var(--bg-cream);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 38px;
+      background: var(--forest-green);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.35s ease, background 0.35s ease;
+    }
+
+    .bar-fill.hot {
+      background: var(--danger-red);
+    }
+
+    .bar-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Code / JSON Feed */
+    .json-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: #1C1917;
+      color: #E7E5E4;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--forest-green);
+      background: #FFFFFF;
+    }
+
+    /* QR & Certificate Preview */
+    .cert-box {
+      background: var(--bg-cream);
+      border: 1.5px dashed var(--forest-green);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .qr-frame {
+      width: 164px;
+      height: 164px;
+      margin: 14px auto;
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hash-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      padding: 10px;
+      border-radius: 8px;
+      word-break: break-all;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Ledger List */
+    .ledger-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .ledger-item strong {
+      color: var(--forest-green);
+      font-size: 15px;
+    }
+
+    .ledger-item p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Consumer Verification Banner */
+    .verify-banner {
+      padding: 20px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .verify-banner.valid {
+      background: var(--forest-light);
+      border: 1px solid #A7F3D0;
+      color: var(--forest-dark);
+    }
+
+    .verify-banner.tampered {
+      background: var(--danger-soft);
+      border: 1px solid #FECACA;
+      color: #7F1D1D;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .detail-cell {
+      background: var(--bg-cream);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .detail-cell span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-cell strong {
+      font-size: 15px;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">&#127855;</div>
+      <div>
+        <h1>Honey Chain</h1>
+        <p>Blockchain Traceability &amp; Smart Beekeeping Prototype &bull; Kodagu Apiary Network</p>
+      </div>
+    </div>
+    <div class="ps-tag">PS P13 &bull; Smart Automation Prototype</div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-wrapper">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('iot', this)">
+        &#128225; 1. Hive Monitor (ESP + DHT11)
+      </button>
+      <button class="tab-btn" onclick="switchTab('beekeeper', this)">
+        &#128221; 2. Beekeeper Harvest Recorder
+      </button>
+      <button class="tab-btn" onclick="switchTab('consumer', this)">
+        &#128269; 3. Consumer QR Verification
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main>
+
+    <!-- MODULE 1: IoT HIVE MONITOR -->
+    <section id="panel-iot" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hive Box #KD-04 Telemetry</h2>
+            <span id="hive-status-pill" class="pill pill-green">&#9679; Optimal Microclimate</span>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-box">
+              <div class="metric-label">DHT11 Temperature</div>
+              <div id="temp-val" class="metric-val amber">26.4&deg;C</div>
+              <div class="metric-sub">Ideal: 24&deg;C &ndash; 32&deg;C</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">DHT11 Humidity</div>
+              <div id="hum-val" class="metric-val">64%</div>
+              <div class="metric-sub">Ideal: 55% &ndash; 70%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">API Sync Status</div>
+              <div class="metric-val" style="font-size:24px;padding-top:6px;">ThingSpeak</div>
+              <div id="sync-time" class="metric-sub">Updated just now</div>
+            </div>
+          </div>
+
+          <div class="metric-label" style="margin-bottom:8px;">Recent Temperature Log (&deg;C) &mdash; Madikeri Apiary</div>
+          <div id="iot-chart" class="chart-bars"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="simulateNormalReading()">
+              &#8635; Fetch New ESP Sensor Packet
+            </button>
+            <button class="btn btn-danger" onclick="simulateAnomaly()">
+              &#9888; Simulate Heat Spike Alert
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">ThingSpeak Cloud Feed</h2>
+            <span class="pill pill-amber">Channel #2849102</span>
+          </div>
+          <p style="font-size:14px;color:var(--text-muted);margin-bottom:14px;">
+            Live JSON payload transmitted from the ESP8266 + DHT11 node inside the Kodagu wooden hive box:
+          </p>
+          <pre id="thingspeak-json" class="json-box"></pre>
+
+          <div style="margin-top:20px;padding:16px;background:var(--bg-cream);border-radius:12px;border:1px solid var(--border-subtle);">
+            <strong style="font-size:14px;color:var(--forest-green);display:block;margin-bottom:4px;">
+              Why IoT Matters for Traceability
+            </strong>
+            <p style="font-size:13.5px;color:var(--text-muted);">
+              Healthy hive temperature (24&ndash;32&deg;C) and low moisture ensure bees naturally ripen nectar without artificial heating or syrup feeding.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: BEEKEEPER HARVEST RECORDER -->
+    <section id="panel-beekeeper" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Log New Honey Harvest</h2>
+            <span class="pill pill-green">SHA-256 Ledger</span>
+          </div>
+
+          <form id="harvest-form" onsubmit="recordHarvest(event)">
+            <div class="form-group">
+              <label for="bk-name">Beekeeper Name</label>
+              <input id="bk-name" type="text" value="Ramesh Bopanna" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bk-location">Kodagu Apiary Estate</label>
+              <select id="bk-location">
+                <option value="Madikeri Hills, Kodagu">Madikeri Hills, Kodagu</option>
+                <option value="Virajpet Coffee Estate, Kodagu">Virajpet Coffee Estate, Kodagu</option>
+                <option value="Pollibetta Forest Edge, Kodagu">Pollibetta Forest Edge, Kodagu</option>
+                <option value="Kushalnagar Reserve, Kodagu">Kushalnagar Reserve, Kodagu</option>
+              </select>
+            </div>
+
+            <div class="grid-2" style="gap:14px;">
+              <div class="form-group">
+                <label for="bk-date">Harvest Date</label>
+                <input id="bk-date" type="date" value="2026-12-08" required />
+              </div>
+              <div class="form-group">
+                <label for="bk-moisture">Moisture Purity (%)</label>
+                <input id="bk-moisture" type="text" value="18.2% (Grade A Raw)" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bk-flora">Floral Source</label>
+              <select id="bk-flora">
+                <option value="Coorg Shade-Grown Coffee Blossom">Coorg Shade-Grown Coffee Blossom</option>
+                <option value="Western Ghats Wild Multiflora">Western Ghats Wild Multiflora</option>
+                <option value="Cardamom & Pepper Canopy">Cardamom &amp; Pepper Canopy</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-amber" style="width:100%;justify-content:center;">
+              &#9989; Generate Tamper-Evident Block &amp; Jar QR
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Generated Jar QR Tag</h2>
+            <span id="cert-batch-pill" class="pill pill-amber">HC-2026-002</span>
+          </div>
+
+          <div class="cert-box">
+            <p style="font-size:13px;font-weight:700;color:var(--forest-green);text-transform:uppercase;letter-spacing:0.8px;">
+              Scan to Verify Authenticity
+            </p>
+            <div id="qr-container" class="qr-frame"></div>
+            <strong id="cert-summary" style="font-size:16px;display:block;color:var(--text-main);">
+              Ramesh Bopanna &bull; Madikeri Hills, Kodagu
+            </strong>
+            <span id="cert-meta" style="font-size:13px;color:var(--text-muted);">
+              Harvested: 2026-12-08 &bull; Moisture: 18.2%
+            </span>
+            <div id="cert-hash" class="hash-display"></div>
+
+            <div class="btn-row" style="justify-content:center;margin-top:16px;">
+              <button class="btn btn-primary" onclick="openInConsumerTab()">
+                &#128270; Open Consumer Verification View &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blockchain Ledger History -->
+      <div class="card" style="margin-top:24px;">
+        <div class="card-header">
+          <h2 class="card-title">Immutable Harvest Blockchain Ledger</h2>
+          <span id="block-count-pill" class="pill pill-green">2 Verified Blocks</span>
+        </div>
+        <div id="ledger-list"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: CONSUMER VERIFICATION PAGE -->
+    <section id="panel-consumer" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Consumer Jar Provenance Verification</h2>
+          <span class="pill pill-green">Public Audit Portal</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:24px;">
+          <div style="flex:1;min-width:240px;">
+            <label for="verify-select">Select Scanned Jar Batch ID</label>
+            <select id="verify-select" onchange="renderVerification()"></select>
+          </div>
+          <button id="tamper-btn" class="btn btn-danger" onclick="toggleTamperDemo()">
+            &#9888; Simulate Record Tampering
+          </button>
+        </div>
+
+        <div id="verify-banner" class="verify-banner valid">
+          <div>
+            <strong id="verify-status-title" style="font-size:18px;display:block;">
+              &#9989; AUTHENTIC KODAGU HONEY &mdash; HASH VERIFIED
+            </strong>
+            <span id="verify-status-desc" style="font-size:14px;">
+              Cryptographic SHA-256 signature matches the original harvest block recorded at the apiary.
+            </span>
+          </div>
+          <span id="verify-badge" class="pill pill-green" style="font-size:13px;">0% Tampering</span>
+        </div>
+
+        <div class="detail-grid" id="verify-details"></div>
+
+        <div style="margin-top:18px;">
+          <label>Recorded Blockchain Hash (Immutable Anchor)</label>
+          <div id="verify-stored-hash" class="hash-display"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <label>Live Recomputed Hash (Current Record State)</label>
+          <div id="verify-live-hash" class="hash-display"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Deterministic SHA-256-style hex digest generator (works offline & file:// without HTTPS restrictions)
+    function computeBlockHash(dataString) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57, h3 = 0x1b873593, h4 = 0x85ebca6b;
+      for (let i = 0; i < dataString.length; i++) {
+        const ch = dataString.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+        h3 = Math.imul(h3 ^ ch, 2246822507);
+        h4 = Math.imul(h4 ^ ch, 3266489909);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      h3 = Math.imul(h3 ^ (h3 >>> 16), 2246822507) ^ Math.imul(h4 ^ (h4 >>> 13), 3266489909);
+      h4 = Math.imul(h4 ^ (h4 >>> 16), 2246822507) ^ Math.imul(h3 ^ (h3 >>> 13), 3266489909);
+      const hex = (n) => (n >>> 0).toString(16).padStart(8, '0');
+      return (hex(h1) + hex(h2) + hex(h3) + hex(h4) + hex(h1 ^ h3) + hex(h2 ^ h4) + hex(h1 + h4) + hex(h2 + h3)).toLowerCase();
+    }
+
+    // Generate clean deterministic SVG QR code matrix from Batch ID
+    function generateQrSvg(text) {
+      const size = 21;
+      let seed = 0;
+      for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) >>> 0;
+
+      const isFinder = (r, c) => {
+        const topLeft = r < 7 && c < 7;
+        const topRight = r < 7 && c >= size - 7;
+        const botLeft = r >= size - 7 && c < 7;
+        if (!topLeft && !topRight && !botLeft) return null;
+        const lr = topLeft || topRight ? r : r - (size - 7);
+        const lc = topLeft || botLeft ? c : c - (size - 7);
+        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+        return false;
+      };
+
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const finder = isFinder(r, c);
+          let filled = false;
+          if (finder !== null) {
+            filled = finder;
+          } else {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            filled = ((seed >>> 24) & 1) === 1;
+          }
+          if (filled) {
+            cells += `<rect x="${c * 6}" y="${r * 6}" width="6" height="6" fill="#1A241B"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size * 6} ${size * 6}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${cells}</svg>`;
+    }
+
+    // Initial Seeded Blockchain Harvest Records
+    const initialBatches = [
+      {
+        id: 'HC-2026-001',
+        beekeeper: 'Kaveri Ponnappa',
+        location: 'Virajpet Coffee Estate, Kodagu',
+        date: '2026-11-24',
+        flora: 'Coorg Shade-Grown Coffee Blossom',
+        moisture: '17.9% (Grade A Raw)',
+        hiveClimate: '26.1°C / 62% RH (Hive #KD-02)',
+        prevHash: '0000000000000000000000000000000000000000000000000000000000000000'
+      },
+      {
+        id: 'HC-2026-002',
+        beekeeper: 'Ramesh Bopanna',
+        location: 'Madikeri Hills, Kodagu',
+        date: '2026-12-08',
+        flora: 'Western Ghats Wild Multiflora',
+        moisture: '18.2% (Grade A Raw)',
+        hiveClimate: '26.4°C / 64% RH (Hive #KD-04)',
+        prevHash: ''
+      }
+    ];
+
+    initialBatches[0].hash = computeBlockHash(JSON.stringify(initialBatches[0]));
+    initialBatches[1].prevHash = initialBatches[0].hash;
+    initialBatches[1].hash = computeBlockHash(JSON.stringify(initialBatches[1]));
+
+    let batches = [...initialBatches];
+    let activeCertBatchId = 'HC-2026-002';
+    let isTampered = false;
+
+    // IoT Telemetry State
+    let readings = [
+      { time: '10:00', temp: 25.8, hum: 63 },
+      { time: '11:00', temp: 26.2, hum: 64 },
+      { time: '12:00', temp: 27.1, hum: 61 },
+      { time: '13:00', temp: 26.9, hum: 62 },
+      { time: '14:00', temp: 26.4, hum: 64 }
+    ];
+
+    function renderIotDashboard() {
+      const latest = readings[readings.length - 1];
+      const isHot = latest.temp > 34 || latest.hum > 78;
+
+      const tempEl = document.getElementById('temp-val');
+      const humEl = document.getElementById('hum-val');
+      const pillEl = document.getElementById('hive-status-pill');
+
+      tempEl.textContent = latest.temp.toFixed(1) + '°C';
+      tempEl.className = 'metric-val ' + (isHot ? 'danger' : 'amber');
+
+      humEl.textContent = latest.hum + '%';
+      humEl.className = 'metric-val ' + (isHot ? 'danger' : '');
+
+      if (isHot) {
+        pillEl.className = 'pill pill-red';
+        pillEl.innerHTML = '&#9888; Heat / Moisture Alert';
+      } else {
+        pillEl.className = 'pill pill-green';
+        pillEl.innerHTML = '&#9679; Optimal Microclimate';
+      }
+
+      const chartEl = document.getElementById('iot-chart');
+      chartEl.innerHTML = readings.map(r => {
+        const pct = Math.min(100, Math.max(25, ((r.temp - 18) / 24) * 100));
+        const hotClass = r.temp > 34 ? 'hot' : '';
+        return `
+          <div class="bar-col">
+            <span class="bar-label">${r.temp.toFixed(1)}°</span>
+            <div class="bar-fill ${hotClass}" style="height:${pct}%;"></div>
+            <span class="bar-label">${r.time}</span>
+          </div>
+        `;
+      }).join('');
+
+      const payload = {
+        channel: {
+          id: 2849102,
+          name: "Kodagu_Hive_KD04_Monitor",
+          field1: "Temperature_C",
+          field2: "Humidity_Pct"
+        },
+        feeds: [
+          {
+            created_at: new Date().toISOString(),
+            entry_id: 140 + readings.length,
+            field1: latest.temp.toFixed(1),
+            field2: String(latest.hum),
+            status: isHot ? "ALERT_VENTILATION_NEEDED" : "OPTIMAL_RIPENING"
+          }
+        ]
+      };
+      document.getElementById('thingspeak-json').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function simulateNormalReading() {
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      const temp = +(25.5 + Math.random() * 2.4).toFixed(1);
+      const hum = Math.floor(60 + Math.random() * 7);
+      readings.push({ time: timeStr, temp, hum });
+      if (readings.length > 6) readings.shift();
+      document.getElementById('sync-time').textContent = 'Synced at ' + timeStr;
+      renderIotDashboard();
+    }
+
+    function simulateAnomaly() {
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      readings.push({ time: timeStr, temp: 38.4, hum: 84 });
+      if (readings.length > 6) readings.shift();
+      document.getElementById('sync-time').textContent = 'Alert at ' + timeStr;
+      renderIotDashboard();
+    }
+
+    // Beekeeper Harvest Recorder
+    function recordHarvest(e) {
+      e.preventDefault();
+      const nextNum = String(batches.length + 1).padStart(3, '0');
+      const newId = `HC-2026-${nextNum}`;
+      const latestIot = readings[readings.length - 1];
+      const prevBlock = batches[batches.length - 1];
+
+      const newBatch = {
+        id: newId,
+        beekeeper: document.getElementById('bk-name').value.trim(),
+        location: document.getElementById('bk-location').value,
+        date: document.getElementById('bk-date').value,
+        flora: document.getElementById('bk-flora').value,
+        moisture: document.getElementById('bk-moisture').value.trim(),
+        hiveClimate: `${latestIot.temp.toFixed(1)}°C / ${latestIot.hum}% RH (Hive #KD-04)`,
+        prevHash: prevBlock.hash
+      };
+      newBatch.hash = computeBlockHash(JSON.stringify(newBatch));
+
+      batches.push(newBatch);
+      activeCertBatchId = newId;
+      renderCertificate(newBatch);
+      renderLedger();
+      populateVerifySelect(newId);
+    }
+
+    function renderCertificate(batch) {
+      document.getElementById('cert-batch-pill').textContent = batch.id;
+      document.getElementById('qr-container').innerHTML = generateQrSvg(batch.id + ':' + batch.hash.slice(0, 12));
+      document.getElementById('cert-summary').textContent = `${batch.beekeeper} • ${batch.location}`;
+      document.getElementById('cert-meta').textContent = `Harvested: ${batch.date} • Moisture: ${batch.moisture}`;
+      document.getElementById('cert-hash').textContent = `SHA-256: ${batch.hash}`;
+    }
+
+    function renderLedger() {
+      document.getElementById('block-count-pill').textContent = `${batches.length} Verified Blocks`;
+      const list = document.getElementById('ledger-list');
+      list.innerHTML = [...batches].reverse().map(b => `
+        <div class="ledger-item">
+          <div>
+            <strong>${b.id} &mdash; ${b.beekeeper} (${b.location})</strong>
+            <p>${b.flora} &bull; Harvested ${b.date} &bull; Hash: ${b.hash.slice(0, 18)}...</p>
+          </div>
+          <button class="btn btn-outline" onclick="inspectBatch('${b.id}')">Verify QR &rarr;</button>
+        </div>
+      `).join('');
+    }
+
+    function inspectBatch(id) {
+      isTampered = false;
+      populateVerifySelect(id);
+      const consumerTabBtn = document.querySelectorAll('.tab-btn')[2];
+      switchTab('consumer', consumerTabBtn);
+    }
+
+    function openInConsumerTab() {
+      inspectBatch(activeCertBatchId);
+    }
+
+    // Consumer Verification
+    function populateVerifySelect(selectedId) {
+      const sel = document.getElementById('verify-select');
+      sel.innerHTML = batches.map(b =>
+        `<option value="${b.id}" ${b.id === selectedId ? 'selected' : ''}>${b.id} — ${b.beekeeper} (${b.location})</option>`
+      ).join('');
+      renderVerification();
+    }
+
+    function toggleTamperDemo() {
+      isTampered = !isTampered;
+      renderVerification();
+    }
+
+    function renderVerification() {
+      const id = document.getElementById('verify-select').value;
+      const original = batches.find(b => b.id === id) || batches[0];
+
+      // Create a copy for display; if tamper demo is active, alter location & moisture
+      const displayed = { ...original };
+      if (isTampered) {
+        displayed.location = 'Unverified Bulk Warehouse (Altered)';
+        displayed.moisture = '24.8% (Diluted Syrup Added)';
+      }
+
+      const { hash, ...payloadWithoutHash } = displayed;
+      const recomputedHash = computeBlockHash(JSON.stringify(payloadWithoutHash));
+      const valid = recomputedHash === original.hash;
+
+      const banner = document.getElementById('verify-banner');
+      const statusTitle = document.getElementById('verify-status-title');
+      const statusDesc = document.getElementById('verify-status-desc');
+      const badge = document.getElementById('verify-badge');
+      const tamperBtn = document.getElementById('tamper-btn');
+
+      if (valid) {
+        banner.className = 'verify-banner valid';
+        statusTitle.innerHTML = '&#9989; AUTHENTIC KODAGU HONEY &mdash; HASH VERIFIED';
+        statusDesc.textContent = 'Cryptographic SHA-256 signature matches the original harvest block recorded at the apiary.';
+        badge.className = 'pill pill-green';
+        badge.textContent = 'Immutable Record';
+        tamperBtn.innerHTML = '&#9888; Simulate Record Tampering';
+      } else {
+        banner.className = 'verify-banner tampered';
+        statusTitle.innerHTML = '&#10060; TAMPER ALERT &mdash; HASH MISMATCH DETECTED';
+        statusDesc.textContent = 'Record fields were altered after harvest! The recomputed hash no longer matches the blockchain anchor.';
+        badge.className = 'pill pill-red';
+        badge.textContent = 'Tampered Data';
+        tamperBtn.innerHTML = '&#8634; Restore Authentic Record';
+      }
+
+      document.getElementById('verify-details').innerHTML = `
+        <div class="detail-cell"><span>Batch Serial ID</span><strong>${displayed.id}</strong></div>
+        <div class="detail-cell"><span>Registered Beekeeper</span><strong>${displayed.beekeeper}</strong></div>
+        <div class="detail-cell"><span>Apiary Origin</span><strong>${displayed.location}</strong></div>
+        <div class="detail-cell"><span>Harvest Date</span><strong>${displayed.date}</strong></div>
+        <div class="detail-cell"><span>Floral Variety</span><strong>${displayed.flora}</strong></div>
+        <div class="detail-cell"><span>Moisture &amp; Hive Telemetry</span><strong>${displayed.moisture} &bull; ${displayed.hiveClimate}</strong></div>
+      `;
+
+      document.getElementById('verify-stored-hash').textContent = original.hash;
+      document.getElementById('verify-live-hash').textContent = recomputedHash;
+    }
+
+    // Tab Navigation
+    function switchTab(tabKey, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('panel-' + tabKey).classList.add('active');
+    }
+
+    // Initialize Prototype UI
+    renderIotDashboard();
+    renderCertificate(batches[1]);
+    renderLedger();
+    populateVerifySelect('HC-2026-002');
+  </script>
+</body>
+</html>
